@@ -39,9 +39,13 @@ class ProductSchema(Schema):
   )
   price = fields.Float(
       required=True,
-      validate=validate.Range(
-          min=0.01, error="Price must be greater than 0.00."
-      ),
+      validate=[
+          validate.Range(min=0.01, error="Price must be greater than 0.00."),
+          validate.Range(
+              max=99999999.99,
+              error="Price cannot be greater than 99999999.99.",
+          ),
+      ],
   )
   stock = fields.Integer(
       required=True,

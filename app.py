@@ -8,16 +8,24 @@ from routes import api_bp
 def create_app(test_config=None):
     app = Flask(__name__)
 
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-        "DATABASE_URL", "postgresql+psycopg2://postgres:PASSWORD@localhost:5432/eshop"
-    )
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-    app.config["JWT_SECRET_KEY"] = (
-        "8f3b2a9e4c1d6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a"
-    )
+    app.config["JWT_SECRET_KEY"] = os.environ.get("JWT_SECRET_KEY")
 
     if test_config is not None:
         app.config.update(test_config)
+
+    if not app.config["SQLALCHEMY_DATABASE_URI"]:
+        raise RuntimeError(
+            "DATABASE_URL is not set. Define it as an environment variable "
+            "(see .env.example)."
+        )
+
+    if not app.config["JWT_SECRET_KEY"]:
+        raise RuntimeError(
+            "JWT_SECRET_KEY is not set. Define it as an environment variable "
+            "(see .env.example)."
+        )
 
     jwt = JWTManager(app)
     db.init_app(app)

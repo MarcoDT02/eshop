@@ -2,7 +2,6 @@ from flask import jsonify
 from marshmallow import ValidationError
 from werkzeug.exceptions import HTTPException
 
-
 def register_error_handlers(app, jwt=None):
   @app.errorhandler(ValidationError)
   def handle_validation_error(err):
@@ -24,6 +23,7 @@ def register_error_handlers(app, jwt=None):
 
   @app.errorhandler(Exception)
   def handle_unexpected_exception(err):
+    app.logger.exception(err)
     return (
         jsonify({
             "error": "Internal Server Error",

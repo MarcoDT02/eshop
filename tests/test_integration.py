@@ -90,6 +90,19 @@ def test_add_product_success(client, auth_headers):
     assert data["product"]["seller_id"] == 1
 
 
+def test_add_product_price_too_high(client, auth_headers):
+    response = client.post(
+        "/api/products",
+        json={"name": "Gaming Mouse", "price": 100000000, "stock": 10},
+        headers=auth_headers,
+    )
+    data = response.get_json()
+
+    assert response.status_code == 400
+    assert data["error"] == "Validation Error"
+    assert "price" in data["details"]
+
+
 def test_add_product_missing_token(client):
     response = client.post(
         "/api/products",
